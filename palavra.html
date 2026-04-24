@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Descubra a Palavra | Dois Jogadores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(125deg, #1f2c33, #15262e, #0e1920);
+            background-size: 200% 200%;
+            animation: gradientShift 12s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 30% 70%, rgba(255,215,150,0.08) 2px, transparent 2px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            color: #ffecb3;
+            padding: 8px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            border: 1px solid rgba(255,210,130,0.5);
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            background: rgba(0, 0, 0, 0.75);
+            transform: translateX(-3px);
+            border-color: #ffb347;
+        }
+
+        .game-card {
+            background: rgba(30, 35, 45, 0.45);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            max-width: 750px;
+            width: 100%;
+            padding: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,200,0.1);
+            border: 1px solid rgba(255,200,100,0.2);
+        }
+
+        .game-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1.2rem;
+        }
+
+        .player-section {
+            background: rgba(255, 245, 220, 0.15);
+            border-radius: 1.8rem;
+            padding: 1rem 1.4rem;
+            margin-bottom: 1.2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .player-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            border-left: 5px solid #ff9f4a;
+            padding-left: 12px;
+            color: #fff3dd;
+        }
+
+        .input-group {
+            margin-bottom: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #ffefcf;
+        }
+
+        input {
+            padding: 10px 14px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            outline: none;
+            background: rgba(255,255,240,0.9);
+            transition: 0.2s;
+        }
+
+        input:focus {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 145, 66, 0.5);
+        }
+
+        button {
+            background: linear-gradient(95deg, #ff9a44, #ff6a18);
+            border: none;
+            padding: 8px 18px;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.07s linear;
+            box-shadow: 0 3px 0 #a23e00;
+            font-size: 0.9rem;
+            color: #2c1c0c;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #a23e00;
+        }
+
+        .btn-enviar {
+            width: 100%;
+            background: #2c7840;
+            box-shadow: 0 3px 0 #1a4a28;
+            color: white;
+        }
+
+        .btn-chutar {
+            background: #f0a500;
+        }
+
+        .btn-reset {
+            background: #4a627a;
+            box-shadow: 0 3px 0 #2c3e50;
+        }
+
+        .game-area {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 1.8rem;
+            padding: 1rem;
+            margin: 1.2rem 0;
+            text-align: center;
+            color: #ffefcf;
+            backdrop-filter: blur(4px);
+        }
+
+        .word-display {
+            font-size: 2rem;
+            letter-spacing: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            background: rgba(0,0,0,0.6);
+            padding: 0.6rem;
+            border-radius: 60px;
+            margin: 10px 0;
+        }
+
+        .hint-box {
+            background: #fadc9f;
+            color: #2c2b26;
+            padding: 6px 16px;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .message-area {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 1.5rem;
+            padding: 10px;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            border-left: 6px solid #ff9f4a;
+            color: #f5e6d3;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1.2rem;
+            color: #b0c4de;
+        }
+
+        @media (max-width: 550px) {
+            .word-display { font-size: 1.3rem; letter-spacing: 4px; }
+            .game-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">← Voltar ao Início</a>
+
+    <div class="game-card">
+        <div class="game-title">🔍 Descubra a Palavra</div>
+
+        <div class="player-section">
+            <div class="player-title">🎮 Jogador 1 - Criador</div>
+            <div class="input-group">
+                <label>🔒 Palavra secreta (apenas letras)</label>
+                <input type="password" id="secretWord" placeholder="Digite a palavra oculta">
+            </div>
+            <div class="input-group">
+                <label>💡 Dica para o oponente</label>
+                <input type="text" id="hintWord" placeholder="Ex: Animal, cor, objeto...">
+            </div>
+            <button class="btn-enviar" id="submitBtn"> ENVIAR palavra e dica</button>
+        </div>
+
+        <div class="player-section">
+            <div class="player-title"> Jogador 2 - Adivinhador</div>
+            <div class="action-buttons">
+                <button class="btn-chutar" id="guessBtn"> CHUTAR LETRA</button>
+                <button class="btn-reset" id="resetBtn">🔄 NOVO JOGO</button>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div>📖 PALAVRA SECRETA:</div>
+            <div class="word-display" id="wordDisplay">_ _ _ _</div>
+            <div>💡 DICA:</div>
+            <div class="hint-box" id="hintDisplay">--- nenhuma dica ---</div>
+        </div>
+
+        <div class="message-area" id="messageBox">
+            ✨ Aguardando Jogador 1 definir a palavra e a dica...
+        </div>
+        <footer>🔁 Letras maiúsculas/minúsculas valem igual • Jogo termina ao descobrir a palavra</footer>
+    </div>
+
+    <script>
+        let secretWord = "";
+        let currentGuess = [];
+        let hint = "";
+        let gameActive = false;
+        let gameFinished = false;
+
+        const secretInput = document.getElementById('secretWord');
+        const hintInput = document.getElementById('hintWord');
+        const submitBtn = document.getElementById('submitBtn');
+        const guessBtn = document.getElementById('guessBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const wordDisplaySpan = document.getElementById('wordDisplay');
+        const hintDisplaySpan = document.getElementById('hintDisplay');
+        const messageBox = document.getElementById('messageBox');
+
+        function setMessage(msg, isError = false) {
+            messageBox.innerHTML = isError ? `⚠️ ${msg}` : `✨ ${msg}`;
+        }
+
+        function renderWord() {
+            if (!gameActive || currentGuess.length === 0) {
+                wordDisplaySpan.textContent = "? ? ?";
+                return;
+            }
+            const display = currentGuess.map(ch => ch === '_' ? '_' : ch.toUpperCase()).join(' ');
+            wordDisplaySpan.textContent = display;
+        }
+
+        function renderHint() {
+            hintDisplaySpan.textContent = (gameActive && hint) ? hint : "--- nenhuma dica ---";
+        }
+
+        function checkWin() {
+            if (!currentGuess.includes('_') && secretWord.length > 0) {
+                gameFinished = true;
+                gameActive = false;
+                setMessage(`🏆 PARABÉNS! A palavra era "${secretWord.toUpperCase()}". Fim de jogo!`);
+                return true;
+            }
+            return false;
+        }
+
+        function startGame() {
+            let rawWord = secretInput.value.trim();
+            let rawHint = hintInput.value.trim();
+
+            if (rawWord === "") {
+                setMessage("Digite uma palavra secreta!", true);
+                return;
+            }
+            if (!/^[A-Za-z]+$/.test(rawWord)) {
+                setMessage("Use apenas letras (sem espaços/números).", true);
+                return;
+            }
+
+            secretWord = rawWord.toLowerCase();
+            hint = rawHint === "" ? "Sem dica :(" : rawHint;
+            currentGuess = Array(secretWord.length).fill('_');
+
+            gameActive = true;
+            gameFinished = false;
+
+            renderWord();
+            renderHint();
+            setMessage(`✅ Jogo iniciado! Palavra com ${secretWord.length} letras. Jogador 2, chute uma letra.`);
+
+            secretInput.value = "";
+            hintInput.value = "";
+        }
+
+        function guessLetter() {
+            if (!gameActive) {
+                if (gameFinished) setMessage("O jogo já acabou! Clique em NOVO JOGO.", true);
+                else setMessage("Jogador 1 ainda não iniciou o jogo.", true);
+                return;
+            }
+
+            let letter = prompt(" Digite uma letra (A-Z):");
+            if (!letter) return;
+            letter = letter.trim().toLowerCase();
+            if (letter.length === 0 || !/^[a-z]$/.test(letter)) {
+                setMessage("Digite apenas uma letra válida.", true);
+                return;
+            }
+
+            if (!secretWord.includes(letter)) {
+                setMessage(`❌ A letra "${letter.toUpperCase()}" NÃO está na palavra.`, true);
+                return;
+            }
+
+            let updated = false;
+            for (let i = 0; i < secretWord.length; i++) {
+                if (secretWord[i] === letter && currentGuess[i] === '_') {
+                    currentGuess[i] = letter;
+                    updated = true;
+                }
+            }
+
+            if (updated) {
+                renderWord();
+                setMessage(`✅ Letra "${letter.toUpperCase()}" encontrada!`);
+                if (checkWin()) renderWord();
+            } else {
+                setMessage(`ℹ️ Letra "${letter.toUpperCase()}" já foi revelada.`);
+            }
+        }
+
+        function resetGame() {
+            secretWord = "";
+            currentGuess = [];
+            hint = "";
+            gameActive = false;
+            gameFinished = false;
+            secretInput.value = "";
+            hintInput.value = "";
+            renderWord();
+            renderHint();
+            setMessage("🔄 Jogo reiniciado. Jogador 1, defina uma nova palavra.");
+            wordDisplaySpan.textContent = "_ _ _";
+        }
+
+        submitBtn.addEventListener('click', startGame);
+        guessBtn.addEventListener('click', guessLetter);
+        resetBtn.addEventListener('click', resetGame);
+        resetGame();
+    </script>
+</body>
+</html>
